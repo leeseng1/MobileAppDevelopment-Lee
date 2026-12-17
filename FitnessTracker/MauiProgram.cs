@@ -70,6 +70,9 @@ namespace FitnessTracker
 
             builder.Services.AddTransient<FoodLogPage>();
 
+            builder.Services.AddTransient<DietLogViewModel>();
+            builder.Services.AddTransient<DietLogPage>();
+
             builder.Services.AddTransient<GoalsViewModel>();
 
             builder.Services.AddTransient<GoalsPage>();

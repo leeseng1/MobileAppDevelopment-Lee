@@ -1,6 +1,6 @@
 # Test Scenarios
 
-Start the API first: `dotnet run --project FitnessTracker.Api --launch-profile http` (auth ON). Photo and offline scenarios are on the **Quick Log** tab.
+Start the API first: `dotnet run --project FitnessTracker.Api --launch-profile http` (auth ON). Workouts are recorded on the **Quick Log** tab and listed on the **Workouts** tab (with photo and sync badge).
 
 ## Automated (xUnit)
 Run `dotnet test FitnessTracker.Tests` (unit + SQLite integration) and `dotnet test FitnessTracker.Api.Tests` (API integration). All tests should pass. See the developer guide for what each file covers.
@@ -19,7 +19,7 @@ Run `dotnet test FitnessTracker.Tests` (unit + SQLite integration) and `dotnet t
 | # | Scenario | Steps | Expected result |
 | --- | --- | --- | --- |
 | 1 | Save while online | Logged in, Offline mode OFF. Enter "Running", 30, 250. Swipe to save. | Arrow spins, green check pops in, status says all caught up, card shows *Synced*. Workout appears on the Workouts tab (from the API). |
-| 2 | Save while offline | Turn Offline mode ON. Save "Cycling", 45, 400. | Saved immediately. Card shows *waiting to sync*. Status says it will sync when back online. API does not have it. |
+| 2 | Save while offline | Turn Offline mode ON. Save "Cycling", 45, 400. | Saved immediately. On the Workouts tab it is at the top as *waiting to sync*. Status says it will sync when back online. API does not have it. |
 | 3 | Reconnect | With scenario 2 pending, turn Offline mode OFF. | Sync starts by itself: arrow spins, check mark, card changes to *Synced*. |
 | 4 | Manual sync | Save offline, turn offline OFF while on another tab, then tap **Sync now**. | Pending workouts are sent. With nothing pending, status says everything is already synced. |
 | 5 | Survives restart | Save offline, close the app completely, reopen. | Workout is still listed as pending. It syncs once online. |
@@ -33,3 +33,7 @@ Run `dotnet test FitnessTracker.Tests` (unit + SQLite integration) and `dotnet t
 | 13 | No camera | Run on a device without a camera (e.g. some desktops or simulators). | *Take photo* is hidden. *Choose photo* still works. |
 | 14 | Photo kept offline | Attach a photo, save with Offline mode ON, then sync. | Photo remains on the card after syncing. |
 | 15 | Upgrade existing install | Run the new version over an install of the old version. | App starts normally. Old goals are still there. |
+| 16 | Workouts tab offline | Stop the API, open the Workouts tab. | Error line says the server cannot be reached and the phone's workouts are listed. |
+| 17 | Open an unsynced workout | Tap a *waiting to sync* row on the Workouts tab. | Message explains it can be opened once it reaches the server. No crash. |
+| 18 | Diet log page | On Diet, add a food entry, then tap **View diet log**. | "Added ..." confirmation; the log page lists all entries newest first; tapping an entry shows calories and macros. |
+| 19 | Goal progress ring | On Goals, add a goal, tap its card, enter a value at or past the target, tap **Update progress**. | Ring fills and turns into a green check mark. |

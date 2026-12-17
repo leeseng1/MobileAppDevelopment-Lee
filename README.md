@@ -162,7 +162,7 @@ Every create, update and delete is logged with the workout id and the user (`ano
 
 This extends the Project 4 app (secure API + MVVM MAUI client) with two features. It keeps the same MVVM structure, dependency injection and JWT authentication.
 
-## New features (Quick Log tab)
+## New features (record on Quick Log, view on Workouts)
 
 ### 1. Workout photos (device hardware: camera and photo library)
 - **Take photo** opens the camera and **Choose photo** opens the photo library (MAUI `MediaPicker`).
@@ -173,9 +173,14 @@ This extends the Project 4 app (secure API + MVVM MAUI client) with two features
 ### 2. Offline-first save with sync (local storage + animation)
 - **Saving always writes to the on-device SQLite database first**, so nothing is lost without a connection.
 - `SyncService` sends pending workouts to `POST /api/workouts` when the device is online: right after saving, when connectivity returns, when the page opens, or when **Sync now** is tapped. Synced workouts then appear on the Workouts tab.
-- Every workout shows its state: *waiting to sync*, *Synced*, or *Not accepted* (the API refused it, for example a duplicate for that day). Refused workouts are not retried.
+- The **Workouts** tab lists every workout in one list (API workouts plus phone workouts not synced yet), with photos and a state: *waiting to sync*, *Synced*, or *Not accepted* (the API refused it, for example a duplicate for that day). Refused workouts are not retried.
 - **Animation:** a sync arrow spins while sending, then a green check mark pops in and fades out.
 - **Offline mode (demo)** switch: the app behaves as if the network were down, so the offline flow can be shown without changing Wi-Fi settings.
+
+### Layout changes
+- Each page has one scrolling area. Quick Log is now just the form; saved workouts are on the Workouts tab.
+- The Diet tab has a **View diet log** button that opens a page with every food entry.
+- Workout goals and their progress ring (green circle that turns into a check mark) are on the Goals tab.
 
 ## Authentication
 The sync uses the app's one `HttpClient`, so `AuthHeaderHandler` adds the login token exactly as it does for the Workouts screens. If you are logged out (or the token expired), the API answers 401, the workouts stay pending, and the status line asks you to log in on the Workouts tab and tap **Sync now**.
@@ -199,4 +204,5 @@ The sync uses the app's one `HttpClient`, so `AuthHeaderHandler` adds the login 
 - One demo user; no refresh tokens.
 
 ## AI Use Note
-AI assistance (Claude) was used to help design and write the photo feature, the offline-first sync service, the tests, and these documents, and to help debug the Android binding crash.
+AI assistance (Claude, by Anthropic) was used to help design and write the photo feature, the offline-first sync service, the tests, and these documents, and to help debug the Android binding crash.
+[STUDENT: add one or two sentences in your own words: what you reviewed, ran, and changed or fixed yourself.]

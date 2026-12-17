@@ -8,8 +8,8 @@ Before recording: `docker compose up -d --wait`, start the API with `dotnet run 
 | 0:40-1:20 | `docs/DeveloperGuide.md` component diagram | Views bind to view models; services come in through DI (`MauiProgram.cs`); one HttpClient whose `AuthHeaderHandler` adds the login token. |
 | 1:20-1:50 | Workouts tab logged out: tap Add, get the login page; log in | Authentication is kept: reads are public, writes need a JWT. |
 | 1:50-2:50 | Quick Log: take a photo, preview, save | Camera/library through `MediaPicker`; the file is copied into the app's data folder; permission, cancel and no-camera handling. Arrow spins, check mark, card shows *Synced*. |
-| 2:50-3:50 | Turn **Offline mode** ON, save two workouts | They save instantly to SQLite and show *waiting to sync*. |
-| 3:50-4:40 | Turn Offline mode OFF, then open the Workouts tab | Sync starts by itself, the cards change to *Synced*, and the workouts show up on the Workouts tab, so they went through the API into SQL Server. |
+| 2:50-3:50 | Turn **Offline mode** ON, save two workouts | They save instantly to SQLite; the Workouts tab shows them at the top as *waiting to sync*. |
+| 3:50-4:40 | Turn Offline mode OFF, then open the Workouts tab | Sync starts by itself and the rows change to *Synced* (now served by the API, so they went into SQL Server), keeping their photos. |
 | 4:40-5:00 | Save a duplicate for the same day | The API answers 409; the card shows *Not accepted* and it is not retried. |
 | 5:00-6:20 | Code: `SyncService.cs`, then `WorkoutLogViewModel.SaveWorkoutAsync`, then `WorkoutApiClient` | Save locally first, then sync; one sync at a time; temporary failures (including 401) stay pending; rejected ones are not retried; the client never touches the token. |
 | 6:20-7:20 | Test Explorer: run both test projects | Unit tests (sync, API client, login/token, validation) and integration tests (SQLite store; the real API in memory checking the auth rules). All green. |

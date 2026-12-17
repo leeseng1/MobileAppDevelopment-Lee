@@ -1,14 +1,13 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-             xmlns:models="clr-namespace:FitnessTracker.Models"
              xmlns:viewmodels="clr-namespace:FitnessTracker.ViewModels"
-             xmlns:controls="clr-namespace:FitnessTracker.Views.Controls"
              x:Class="FitnessTracker.Views.WorkoutLogPage"
              x:DataType="viewmodels:WorkoutLogViewModel"
              Title="Workout Log">
 
+    <!-- One scrolling area under the sync bar. Saved workouts are listed on the Workouts tab. -->
     <Grid Padding="16"
-          RowDefinitions="Auto,2*,3*"
+          RowDefinitions="Auto,*"
           RowSpacing="12">
 
         <!-- Sync bar: connection state, sync animation, manual sync and the offline demo switch -->
@@ -197,113 +196,11 @@
                     </Grid>
                 </Grid>
 
-                <Label Text="Workout goals"
-                       FontSize="18"
-                       FontAttributes="Bold" />
-
-                <VerticalStackLayout BindableLayout.ItemsSource="{Binding WorkoutGoals}"
-                        Spacing="8">
-                    <BindableLayout.ItemTemplate>
-                        <DataTemplate x:DataType="viewmodels:WorkoutGoalCardViewModel">
-                            <Border Padding="12" Stroke="{StaticResource AppBorder}">
-                                <VerticalStackLayout Spacing="8">
-                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
-                                        <Grid.GestureRecognizers>
-                                            <TapGestureRecognizer Command="{Binding ToggleExpandedCommand}" />
-                                        </Grid.GestureRecognizers>
-
-                                        <VerticalStackLayout Grid.Column="0" Spacing="4" VerticalOptions="Center">
-                                            <Label Text="{Binding Goal.Title}" FontAttributes="Bold" FontSize="18" />
-                                            <Label Text="{Binding Goal.Type, StringFormat='Type: {0}'}" />
-
-                                            <HorizontalStackLayout Spacing="4">
-                                                <Label Text="Current:" />
-                                                <Label Text="{Binding Goal.CurrentValue}" />
-                                                <Label Text="{Binding Goal.Unit}" />
-                                            </HorizontalStackLayout>
-
-                                            <HorizontalStackLayout Spacing="4">
-                                                <Label Text="Target:" />
-                                                <Label Text="{Binding Goal.TargetValue}" />
-                                                <Label Text="{Binding Goal.Unit}" />
-                                            </HorizontalStackLayout>
-
-                                        </VerticalStackLayout>
-
-                                        <controls:GoalProgressRing
-                                            Grid.Column="1"
-                                            Progress="{Binding Goal.Progress}"
-                                            GoalTitle="{Binding Goal.Title}"
-                                            IsComplete="{Binding Goal.IsAchieved}"
-                                            VerticalOptions="Center" />
-                                    </Grid>
-
-                                    <VerticalStackLayout IsVisible="{Binding IsExpanded}"
-                                 Spacing="6">
-                                        <Entry Placeholder="{Binding Goal.Unit, StringFormat='New current value ({0})'}"
-                       Keyboard="Numeric"
-                       Text="{Binding ProgressInput}" />
-
-                                        <Label Text="{Binding ErrorMessage}"
-                       Style="{StaticResource ErrorLabel}" />
-
-                                        <Button Text="Update progress"
-                        Command="{Binding UpdateProgressCommand}" />
-                                    </VerticalStackLayout>
-                                </VerticalStackLayout>
-                            </Border>
-                        </DataTemplate>
-                    </BindableLayout.ItemTemplate>
-                </VerticalStackLayout>
+                <Button Text="See all workouts"
+                        Command="{Binding ViewAllWorkoutsCommand}"
+                        Margin="0,8,0,0" />
             </VerticalStackLayout>
         </ScrollView>
 
-        <CollectionView Grid.Row="2"
-                        ItemsSource="{Binding WorkoutEntries}">
-            <CollectionView.EmptyView>
-                <Label Text="No workouts loaded yet."
-                       HorizontalOptions="Center"
-                       VerticalOptions="Center" />
-            </CollectionView.EmptyView>
-
-            <CollectionView.ItemTemplate>
-                <DataTemplate x:DataType="models:WorkoutEntry">
-                    <Border Margin="0,5"
-                            Padding="14"
-                            Stroke="{StaticResource AppBorder}">
-                        <VerticalStackLayout Spacing="4">
-                            <Label Text="{Binding ActivityType}"
-                                   FontSize="18"
-                                   FontAttributes="Bold" />
-                            <Label Text="{Binding CurrentDate}"
-                                   FontSize="15" />
-                            <Label Text="{Binding Duration, StringFormat='Duration: {0} minutes'}" />
-                            <Label Text="{Binding IntensityLevel, StringFormat='Intensity: {0}'}" />
-                            <Label Text="{Binding CaloriesBurned, StringFormat='Calories: {0}'}" />
-                            <Label Text="{Binding IsRecurring, StringFormat='Repeats: {0}'}" />
-                            <Label Text="{Binding Frequency, StringFormat='Frequency: {0}'}"
-                                   IsVisible="{Binding IsRecurring}"/>
-                            <Image Source="{Binding PhotoPath}"
-                                   IsVisible="{Binding HasPhoto}"
-                                   HeightRequest="140"
-                                   Aspect="AspectFill" />
-                            <!-- Only one of these three is visible, depending on the sync state -->
-                            <Label Text="{Binding SyncLabel}"
-                                   FontSize="13"
-                                   TextColor="{StaticResource AppAccentBlue}"
-                                   IsVisible="{Binding IsPending}" />
-                            <Label Text="{Binding SyncLabel}"
-                                   FontSize="13"
-                                   TextColor="{StaticResource GoalProgressGreen}"
-                                   IsVisible="{Binding IsSynced}" />
-                            <Label Text="{Binding SyncLabel}"
-                                   FontSize="13"
-                                   Style="{StaticResource ErrorLabel}"
-                                   IsVisible="{Binding IsRejected}" />
-                        </VerticalStackLayout>
-                    </Border>
-                </DataTemplate>
-            </CollectionView.ItemTemplate>
-        </CollectionView>
     </Grid>
 </ContentPage>

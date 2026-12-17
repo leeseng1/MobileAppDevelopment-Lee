@@ -24,7 +24,7 @@ namespace FitnessTracker.ViewModels
 
         private readonly IPhotoService photoService;
 
-        private readonly IWorkoutGoalStore workoutGoalStore;
+        private readonly INavigationService navigation;
 
         public DateTime CurrentDate { get; } = DateTime.Now;
 
@@ -32,7 +32,6 @@ namespace FitnessTracker.ViewModels
 
         public ObservableCollection<WorkoutEntry> WorkoutEntries { get; set; } = new();
 
-        public ObservableCollection<WorkoutGoalCardViewModel> WorkoutGoals { get; } = new();
 
         public IReadOnlyList<IntensityLevel> IntensityLevels { get;  } = Enum.GetValues<IntensityLevel>();  
 
@@ -224,18 +223,20 @@ namespace FitnessTracker.ViewModels
 
         public Command SyncNowCommand { get; }
 
+        public Command ViewAllWorkoutsCommand { get; }
+
         public WorkoutLogViewModel(
             IWorkoutLocalStore workoutStore,
             ISyncService syncService,
             INetworkStatus network,
             IPhotoService photoService,
-            IWorkoutGoalStore workoutGoalStore)
+            INavigationService navigation)
         {
             this.workoutStore = workoutStore;
             this.syncService = syncService;
             this.network = network;
             this.photoService = photoService;
-            this.workoutGoalStore = workoutGoalStore;
+            this.navigation = navigation;
 
             LoadWorkoutsCommand = new Command(async () => await LoadWorkoutsAsync());
 
@@ -252,6 +253,9 @@ namespace FitnessTracker.ViewModels
             ChoosePhotoCommand = new Command(async () => await AttachPhotoAsync(photoService.PickPhotoAsync));
             RemovePhotoCommand = new Command(RemovePendingPhoto);
             SyncNowCommand = new Command(async () => await SyncAsync(manual: true));
+
+            // The saved workouts are listed on the Workouts tab (merged with the API's workouts).
+            ViewAllWorkoutsCommand = new Command(async () => await navigation.GoToAsync("//WorkoutListPage"));
         }
 
         /// <summary>Called when the page appears: start reacting to connectivity changes.</summary>
@@ -289,18 +293,10 @@ namespace FitnessTracker.ViewModels
             });
         }
 
-        // Load workouts (from the on-device database) and goals
+        // Load the on-device workouts (they drive the "waiting to sync" count; the list itself is on the Workouts tab)
         private async Task LoadWorkoutsAsync()
         {
             await RefreshEntriesAsync();
-
-            var goals = await workoutGoalStore.GetWorkoutGoalsAsync();
-
-            WorkoutGoals.Clear();
-            foreach (var goal in goals)
-            {
-                WorkoutGoals.Add(new WorkoutGoalCardViewModel(goal, SaveGoalProgressAsync));
-            }
 
             // Anything saved while offline (or left over from the last session) is sent now if we can.
             if (PendingCount > 0 && network.IsOnline)
@@ -465,7 +461,6 @@ namespace FitnessTracker.ViewModels
             }
         }
 
-        /// Describe the result of a sync attempt in a user-friendly way.
         private static string Describe(SyncResult result)
         {
             if (result.WasOffline)
@@ -480,7 +475,7 @@ namespace FitnessTracker.ViewModels
 
             if (result.Rejected > 0)
             {
-                return $"{result.Synced} synced, {result.Rejected} not accepted by the server (see the list).";
+                return $"{result.Synced} synced, {result.Rejected} not accepted by the server (see the Workouts tab).";
             }
 
             return $"All caught up. {result.Synced} workout(s) synced.";
@@ -527,49 +522,6 @@ namespace FitnessTracker.ViewModels
             {
                 // Best effort: a leftover file in the app's own folder is harmless.
             }
-        }
-
-        // Save the progress for a specific workout goal after validating the input value
-        private async Task SaveGoalProgressAsync(WorkoutGoalCardViewModel card)
-        {
-            card.ErrorMessage = string.Empty;
-
-            if (!double.TryParse(card.ProgressInput, out var newValue) ||
-                !double.IsFinite(newValue) ||
-                newValue < 0)
-            {
-                card.ErrorMessage = $"Enter a valid non-negative value in {card.Goal.Unit}.";
-                return;
-            }
-
-            // Save a separate candidate first so the displayed goal stays unchanged
-            // if SQLite reports a failure.
-            var updatedGoal = new WorkoutGoalEntry
-            {
-                Id = card.Goal.Id,
-                Title = card.Goal.Title,
-                Type = card.Goal.Type,
-                Unit = card.Goal.Unit,
-                StartingValue = card.Goal.StartingValue,
-                TargetValue = card.Goal.TargetValue,
-                CurrentValue = newValue,
-                StartDate = card.Goal.StartDate,
-                EndDate = card.Goal.EndDate
-            };
-
-            try
-            {
-                await workoutGoalStore.UpdateWorkoutGoalAsync(updatedGoal);
-            }
-            catch (Exception)
-            {
-                card.ErrorMessage = "Could not save progress. Please try again.";
-                return;
-            }
-
-            // Update the displayed goal only after the database save succeeds.
-            card.Goal.CurrentValue = newValue;
-            card.ProgressInput = string.Empty;
         }
 
         // Notify property changed for a given property name

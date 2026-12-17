@@ -1,18 +1,14 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-             xmlns:models="clr-namespace:FitnessTracker.Models"
              xmlns:viewmodels="clr-namespace:FitnessTracker.ViewModels"
-             x:Name="RootPage"
              x:Class="FitnessTracker.Views.FoodLogPage"
              x:DataType="viewmodels:FoodLogViewModel"
              Title="Dietary Log">
 
-    <Grid Padding="16"
-          RowDefinitions="2*,3*"
-          RowSpacing="12">
-
-        <ScrollView Grid.Row="0">
-            <VerticalStackLayout Spacing="8">
+    <!-- One scrolling page: today's progress and the form. The full log has its own page (button below). -->
+    <ScrollView>
+        <VerticalStackLayout Padding="16"
+                             Spacing="8">
                 <Label Text="{Binding DailyTotals}"
                        FontAttributes="Bold" />
 
@@ -27,6 +23,10 @@
 
                 <Label Text="{Binding FatsGoalText}" />
                 <ProgressBar Progress="{Binding FatsProgress}" />
+
+                <Button Text="View diet log"
+                        Command="{Binding ViewLogCommand}"
+                        Margin="0,4,0,8" />
 
                 <Label Text="Add a log"
                        FontSize="20"
@@ -63,40 +63,11 @@
                 <Button Text="Add food entry"
                         Command="{Binding SaveFoodEntryCommand}" />
 
-            </VerticalStackLayout>
-        </ScrollView>
+                <Label Text="{Binding StatusMessage}"
+                       FontAttributes="Bold"
+                       TextColor="{StaticResource GoalProgressGreen}" />
 
-        <CollectionView Grid.Row="1"
-                        ItemsSource="{Binding FoodEntries}">
-            <CollectionView.EmptyView>
-                <Label Text="No food entries for this date."
-                       HorizontalOptions="Center"
-                       VerticalOptions="Center" />
-            </CollectionView.EmptyView>
+        </VerticalStackLayout>
+    </ScrollView>
 
-            <CollectionView.ItemTemplate>
-                <DataTemplate x:DataType="models:FoodEntry">
-                    <Border Margin="0,5" Padding="14" Stroke="{StaticResource AppBorder}">
-                        <Border.GestureRecognizers>
-                            <TapGestureRecognizer Command="{Binding Source={x:Reference RootPage}, 
-                            Path=BindingContext.ToggleFoodDetailsCommand}" CommandParameter="{Binding .}" />
-                        </Border.GestureRecognizers>
-
-                        <VerticalStackLayout Spacing="4">
-                            <Label Text="{Binding Name}" FontSize="18" FontAttributes="Bold" />
-                            <Label Text="{Binding Meal, StringFormat='Meal: {0}'}" />
-                            <Label Text="{Binding Date, StringFormat='Logged: {0:g}'}" />
-
-                            <VerticalStackLayout Spacing="4" IsVisible="{Binding IsDetailsExpanded}">
-                                <Label Text="{Binding Calories, StringFormat='Calories: {0}'}" />
-                                <Label Text="{Binding Protein, StringFormat='Protein: {0} g'}" />
-                                <Label Text="{Binding Carbs, StringFormat='Carbs: {0} g'}" />
-                                <Label Text="{Binding Fats, StringFormat='Fats: {0} g'}" />
-                            </VerticalStackLayout>
-                        </VerticalStackLayout>
-                    </Border>
-                </DataTemplate>
-            </CollectionView.ItemTemplate>
-        </CollectionView>
-    </Grid>
 </ContentPage>

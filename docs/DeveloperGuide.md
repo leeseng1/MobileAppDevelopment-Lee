@@ -18,7 +18,10 @@ flowchart TB
         WDP[WorkoutDetailPage]
         WEP[WorkoutEditPage]
         LP[LoginPage]
-        QLP["WorkoutLogPage (Quick Log)"]
+        QLP["WorkoutLogPage (Quick Log form)"]
+        FLP["FoodLogPage (Diet)"]
+        DLP[DietLogPage]
+        GP[GoalsPage]
     end
 
     subgraph ViewModels
@@ -27,6 +30,9 @@ flowchart TB
         WEVM[WorkoutEditViewModel]
         LVM[LoginViewModel]
         QLVM[WorkoutLogViewModel]
+        FLVM[FoodLogViewModel]
+        DLVM[DietLogViewModel]
+        GVM["GoalsViewModel + WorkoutGoalCardViewModel"]
     end
 
     subgraph Services["Services (registered in MauiProgram)"]
@@ -51,11 +57,16 @@ flowchart TB
     WEP --> WEVM
     LP --> LVM
     QLP --> QLVM
+    FLP --> FLVM
+    DLP --> DLVM
+    GP --> GVM
 
     WLVM & WDVM & WEVM --> API
     WLVM & WDVM & WEVM & LVM --> NAV
     WLVM & WDVM & WEVM & LVM --> AUTH
-    QLVM --> STORE & SYNC & PHOTO & NET & VAL
+    WLVM -->|"merged with phone workouts"| STORE
+    QLVM --> STORE & SYNC & PHOTO & NET & VAL & NAV
+    FLVM --> NAV
     SYNC --> STORE & CLIENT & NET
 
     API & AUTH & CLIENT --> HANDLER
@@ -67,8 +78,14 @@ flowchart TB
     DS -->|SqlServer| SQL[(SQL Server in Docker)]
 ```
 
+### Screens
+- **Workouts tab**: one list with every workout. Workouts saved on the phone that have not reached the server yet (waiting to sync, or not accepted) come first, then the API's workouts, newest first. A synced phone workout is matched to its API copy by `ServerId`, so it appears once and keeps its photo (`WorkoutListMerger`). If the API cannot be reached, the tab shows the phone's workouts instead. Only rows that exist on the server can be opened for edit/delete.
+- **Quick Log tab**: the record-a-workout form (photo, offline mode, sync status) in a single scroll; **See all workouts** jumps to the Workouts tab.
+- **Diet tab**: today's progress and the add form in a single scroll; **View diet log** opens the Diet Log page (every entry, newest first, tap for details).
+- **Goals tab**: diet goals, the add-goal form, and the saved workout goals as cards with the progress ring (fills green, turns into a check mark when reached; tap a card to update progress).
+
 The rules that keep this MVVM:
-- Pages only bind to their view model. The one code-behind exception is the list's `SelectionChanged`, which forwards the tapped row to `OpenCommand` (see "Bug notes").
+- Pages only bind to their view model. The code-behind exceptions are animations (sync icon, swipe to save) and the lists' `SelectionChanged`, which forwards the tapped row to a view-model command (see "Bug notes").
 - View models get every service through their constructor (DI). They never create `HttpClient`, never open SQLite directly, and never call `Shell` (navigation goes through `INavigationService`, so view models can be tested).
 - There is **one** `HttpClient` in the app. Its `AuthHeaderHandler` adds the login token to every request, so the online screens (Project 4) and the offline sync (final project) are authenticated the same way.
 
@@ -172,6 +189,7 @@ Computed (not stored): `HasPhoto`, `IsPending`, `IsSynced`, `IsRejected`, `SyncL
 | `FitnessTracker.Tests/ApiClientAndAuthTests` | unit | login stores the token, wrong password, Bearer header on writes, expired token not sent, 401 logs out, validation and duplicate messages, server down |
 | `FitnessTracker.Tests/WorkoutInputValidatorTests` | unit | every form rule and its limits |
 | `FitnessTracker.Tests/WorkoutLocalStoreTests` | integration (real SQLite, in memory) | persistence, pending list, status updates, offline-then-sync flow |
+| `FitnessTracker.Tests/WorkoutListMergerTests` | unit | Workouts tab merge: unsynced first, synced shown once with its photo, rejected kept, offline fallback |
 | `FitnessTracker.Tests/ModelAndHelperTests` | unit | sync labels and flags, photo file naming, database upgrade statements |
 | `FitnessTracker.Api.Tests/AuthRulesTests` | integration (real API in memory) | GET public, writes without/with forged token refused, wrong password, validation 400, full create-update-delete with a token |
 

@@ -5,7 +5,7 @@ using System.ComponentModel;
 namespace FitnessTracker.ViewModels
 {
     /// <summary>
-    /// holds the display temporary editing state for one workout goal card in the workout log page
+    /// holds the display temporary editing state for one workout goal card on the Goals page
     /// </summary>
     public sealed class WorkoutGoalCardViewModel : INotifyPropertyChanged
     {

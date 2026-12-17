@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:models="clr-namespace:FitnessTracker.Models"
+             xmlns:viewmodels="clr-namespace:FitnessTracker.ViewModels"
+             x:Class="FitnessTracker.Views.DietLogPage"
+             x:DataType="viewmodels:DietLogViewModel"
+             Title="Diet Log">
+
+    <!-- Only the list scrolls; the summary stays at the top. -->
+    <Grid Padding="16"
+          RowDefinitions="Auto,Auto,*"
+          RowSpacing="8">
+
+        <Label Text="{Binding Summary}" />
+
+        <Label Grid.Row="1"
+               Text="{Binding ErrorMessage}"
+               Style="{StaticResource ErrorLabel}" />
+
+        <RefreshView Grid.Row="2"
+                     IsRefreshing="{Binding IsBusy, Mode=OneWay}"
+                     Command="{Binding LoadCommand}">
+            <CollectionView x:Name="EntriesList"
+                            ItemsSource="{Binding FoodEntries}"
+                            SelectionMode="Single"
+                            SelectionChanged="OnEntrySelected">
+                <CollectionView.EmptyView>
+                    <Label Text="No food entries yet. Add one on the Diet tab."
+                           HorizontalOptions="Center"
+                           VerticalOptions="Center" />
+                </CollectionView.EmptyView>
+
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="models:FoodEntry">
+                        <Border Margin="0,5"
+                                Padding="14"
+                                Stroke="{StaticResource AppBorder}">
+                            <VerticalStackLayout Spacing="4">
+                                <Label Text="{Binding Name}"
+                                       FontSize="18"
+                                       FontAttributes="Bold" />
+                                <Label Text="{Binding Meal, StringFormat='Meal: {0}'}" />
+                                <Label Text="{Binding Date, StringFormat='Logged: {0:g}'}" />
+
+                                <VerticalStackLayout Spacing="4"
+                                                     IsVisible="{Binding IsDetailsExpanded}">
+                                    <Label Text="{Binding Calories, StringFormat='Calories: {0}'}" />
+                                    <Label Text="{Binding Protein, StringFormat='Protein: {0} g'}" />
+                                    <Label Text="{Binding Carbs, StringFormat='Carbs: {0} g'}" />
+                                    <Label Text="{Binding Fats, StringFormat='Fats: {0} g'}" />
+                                </VerticalStackLayout>
+                            </VerticalStackLayout>
+                        </Border>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+        </RefreshView>
+    </Grid>
+</ContentPage>
