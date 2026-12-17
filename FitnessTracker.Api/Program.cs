@@ -134,3 +134,6 @@ app.UseAuthorization();
 app.MapControllers();
 
 app.Run();
+
+// Lets the integration tests (FitnessTracker.Api.Tests) start this API in memory with WebApplicationFactory<Program>.
+public partial class Program { }

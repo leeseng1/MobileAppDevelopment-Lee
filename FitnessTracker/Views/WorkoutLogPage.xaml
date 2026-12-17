@@ -8,10 +8,65 @@
              Title="Workout Log">
 
     <Grid Padding="16"
-          RowDefinitions="2*,3*"
+          RowDefinitions="Auto,2*,3*"
           RowSpacing="12">
 
-        <ScrollView Grid.Row="0">
+        <!-- Sync bar: connection state, sync animation, manual sync and the offline demo switch -->
+        <Border Grid.Row="0"
+                Padding="12"
+                BackgroundColor="{StaticResource AppSurface}"
+                Stroke="{StaticResource AppBorder}">
+            <VerticalStackLayout Spacing="8">
+                <Grid ColumnDefinitions="40,*,Auto" ColumnSpacing="12">
+                    <!-- The arrow spins while syncing; the check mark pops in when everything is synced. -->
+                    <Grid Grid.Column="0"
+                          WidthRequest="40"
+                          HeightRequest="40"
+                          VerticalOptions="Center">
+                        <Label x:Name="SyncIcon"
+                               Text="&#8635;"
+                               FontSize="30"
+                               TextColor="{StaticResource AppAccentBlue}"
+                               HorizontalOptions="Center"
+                               VerticalOptions="Center" />
+                        <Label x:Name="SyncDoneIcon"
+                               Text="&#10003;"
+                               FontSize="30"
+                               FontAttributes="Bold"
+                               TextColor="{StaticResource GoalProgressGreen}"
+                               HorizontalOptions="Center"
+                               VerticalOptions="Center"
+                               Opacity="0"
+                               Scale="0" />
+                    </Grid>
+
+                    <VerticalStackLayout Grid.Column="1"
+                                         VerticalOptions="Center"
+                                         Spacing="2">
+                        <Label Text="{Binding ConnectionText, StringFormat='Connection: {0}'}"
+                               FontAttributes="Bold" />
+                        <Label Text="{Binding SyncStatusText}"
+                               FontSize="13" />
+                    </VerticalStackLayout>
+
+                    <Button Grid.Column="2"
+                            Text="Sync now"
+                            Command="{Binding SyncNowCommand}"
+                            VerticalOptions="Center" />
+                </Grid>
+
+                <HorizontalStackLayout Spacing="12">
+                    <Label Text="Offline mode (demo)"
+                           VerticalOptions="Center" />
+                    <Switch IsToggled="{Binding IsOfflineMode}"
+                            VerticalOptions="Center" />
+                    <Label Text="{Binding PendingCount, StringFormat='Waiting to sync: {0}'}"
+                           VerticalOptions="Center" />
+                </HorizontalStackLayout>
+            </VerticalStackLayout>
+        </Border>
+
+        <ScrollView Grid.Row="1">
             <VerticalStackLayout Spacing="8">
                 <Label Text="Record a workout"
                        FontSize="20"
@@ -35,6 +90,30 @@
                 <Entry Placeholder="Calories burned"
                        Keyboard="Numeric"
                        Text="{Binding CaloriesInput}" />
+
+                <!-- Photo section: camera or photo library (device hardware) -->
+                <HorizontalStackLayout Spacing="8">
+                    <Button Text="Take photo"
+                            Command="{Binding TakePhotoCommand}"
+                            IsVisible="{Binding CanTakePhoto}" />
+                    <Button Text="Choose photo"
+                            Command="{Binding ChoosePhotoCommand}" />
+                </HorizontalStackLayout>
+
+                <Grid IsVisible="{Binding HasPendingPhoto}"
+                      ColumnDefinitions="*,Auto"
+                      ColumnSpacing="8">
+                    <Image Source="{Binding PendingPhotoPath}"
+                           HeightRequest="140"
+                           Aspect="AspectFill" />
+                    <Button Grid.Column="1"
+                            Text="Remove"
+                            Command="{Binding RemovePhotoCommand}"
+                            VerticalOptions="Start" />
+                </Grid>
+
+                <Label Text="{Binding PhotoMessage}"
+                       Style="{StaticResource ErrorLabel}" />
 
                 <HorizontalStackLayout Spacing="12">
                     <Label Text="Repeat workout"
@@ -179,7 +258,7 @@
             </VerticalStackLayout>
         </ScrollView>
 
-        <CollectionView Grid.Row="1"
+        <CollectionView Grid.Row="2"
                         ItemsSource="{Binding WorkoutEntries}">
             <CollectionView.EmptyView>
                 <Label Text="No workouts loaded yet."
@@ -204,6 +283,23 @@
                             <Label Text="{Binding IsRecurring, StringFormat='Repeats: {0}'}" />
                             <Label Text="{Binding Frequency, StringFormat='Frequency: {0}'}"
                                    IsVisible="{Binding IsRecurring}"/>
+                            <Image Source="{Binding PhotoPath}"
+                                   IsVisible="{Binding HasPhoto}"
+                                   HeightRequest="140"
+                                   Aspect="AspectFill" />
+                            <!-- Only one of these three is visible, depending on the sync state -->
+                            <Label Text="{Binding SyncLabel}"
+                                   FontSize="13"
+                                   TextColor="{StaticResource AppAccentBlue}"
+                                   IsVisible="{Binding IsPending}" />
+                            <Label Text="{Binding SyncLabel}"
+                                   FontSize="13"
+                                   TextColor="{StaticResource GoalProgressGreen}"
+                                   IsVisible="{Binding IsSynced}" />
+                            <Label Text="{Binding SyncLabel}"
+                                   FontSize="13"
+                                   Style="{StaticResource ErrorLabel}"
+                                   IsVisible="{Binding IsRejected}" />
                         </VerticalStackLayout>
                     </Border>
                 </DataTemplate>

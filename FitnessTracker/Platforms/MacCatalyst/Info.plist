@@ -36,5 +36,9 @@
 	</array>
 	<key>XSAppIconAssets</key>
 	<string>Assets.xcassets/appicon.appiconset</string>
+	<key>NSCameraUsageDescription</key>
+	<string>The camera is used to attach a photo to a workout.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>The photo library is used to attach a picture to a workout.</string>
 </dict>
 </plist>

@@ -1,4 +1,4 @@
-﻿using FitnessTracker.Models;
+using FitnessTracker.Models;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
@@ -19,6 +19,16 @@ namespace FitnessTracker.Data
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
+
+            // Display helpers on WorkoutEntry are computed from stored fields, not stored themselves.
+            modelBuilder.Entity<WorkoutEntry>(entity =>
+            {
+                entity.Ignore(workout => workout.HasPhoto);
+                entity.Ignore(workout => workout.IsPending);
+                entity.Ignore(workout => workout.IsSynced);
+                entity.Ignore(workout => workout.IsRejected);
+                entity.Ignore(workout => workout.SyncLabel);
+            });
 
             modelBuilder.Entity<WorkoutGoalEntry>(entity =>
             {
