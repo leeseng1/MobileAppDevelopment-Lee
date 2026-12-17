@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:viewmodels="clr-namespace:FitnessTracker.ViewModels"
+             x:Class="FitnessTracker.Views.LoginPage"
+             x:DataType="viewmodels:LoginViewModel"
+             Title="Log in">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="24" Spacing="12" MaximumWidthRequest="480">
+
+            <Label Text="Log in to make changes"
+                   FontSize="22"
+                   FontAttributes="Bold" />
+
+            <Label Text="Anyone can browse workouts. Adding, editing and deleting need a login." />
+
+            <Entry Placeholder="Username"
+                   Text="{Binding Username}"
+                   Keyboard="Default" />
+
+            <Entry Placeholder="Password"
+                   Text="{Binding Password}"
+                   IsPassword="True"
+                   ReturnCommand="{Binding LoginCommand}" />
+
+            <Label Text="{Binding ErrorMessage}"
+                   Style="{StaticResource ErrorLabel}" />
+
+            <ActivityIndicator IsRunning="{Binding IsBusy}"
+                               IsVisible="{Binding IsBusy}" />
+
+            <Button Text="Log in"
+                    Command="{Binding LoginCommand}"
+                    IsEnabled="{Binding IsNotBusy}" />
+
+            <Button Text="Cancel"
+                    Command="{Binding CancelCommand}" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

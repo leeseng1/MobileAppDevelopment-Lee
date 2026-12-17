@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:viewmodels="clr-namespace:FitnessTracker.ViewModels"
+             x:Class="FitnessTracker.Views.WorkoutEditPage"
+             x:DataType="viewmodels:WorkoutEditViewModel"
+             Title="{Binding PageTitle}">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="24" Spacing="10" MaximumWidthRequest="560">
+
+            <Label Text="Activity" />
+            <Entry Placeholder="Activity (e.g., Running)"
+                   Text="{Binding ActivityType}" />
+
+            <Label Text="Date" />
+            <DatePicker Date="{Binding WorkoutDate}" />
+
+            <Label Text="Duration (minutes)" />
+            <Entry Placeholder="Duration in minutes"
+                   Keyboard="Numeric"
+                   Text="{Binding Duration}" />
+
+            <Label Text="Intensity" />
+            <Picker Title="Intensity"
+                    ItemsSource="{Binding IntensityLevels}"
+                    SelectedItem="{Binding SelectedIntensity}" />
+
+            <Label Text="Calories burned" />
+            <Entry Placeholder="Calories burned"
+                   Keyboard="Numeric"
+                   Text="{Binding Calories}" />
+
+            <Label Text="Sets" />
+            <Entry Keyboard="Numeric"
+                   Text="{Binding Sets}" />
+
+            <Label Text="Reps" />
+            <Entry Keyboard="Numeric"
+                   Text="{Binding Reps}" />
+
+            <Label Text="Weight" />
+            <Entry Keyboard="Numeric"
+                   Text="{Binding Weight}" />
+
+            <!-- Messages from the API (for example "Duration must be between 1 and 1440 minutes.") appear here -->
+            <Label Text="{Binding ErrorMessage}"
+                   Style="{StaticResource ErrorLabel}" />
+
+            <ActivityIndicator IsRunning="{Binding IsBusy}"
+                               IsVisible="{Binding IsBusy}" />
+
+            <Button Text="Save"
+                    Command="{Binding SaveCommand}"
+                    IsEnabled="{Binding IsNotBusy}" />
+
+            <Button Text="Cancel"
+                    Command="{Binding CancelCommand}" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

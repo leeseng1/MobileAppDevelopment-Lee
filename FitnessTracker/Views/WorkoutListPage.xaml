@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:viewmodels="clr-namespace:FitnessTracker.ViewModels"
+             xmlns:api="clr-namespace:FitnessTracker.Models.Api"
+             x:Class="FitnessTracker.Views.WorkoutListPage"
+             x:DataType="viewmodels:WorkoutListViewModel"
+             Title="Workouts">
+
+    <Grid Padding="16"
+          RowDefinitions="Auto,Auto,*"
+          RowSpacing="12">
+
+        <!-- Who is signed in, and the log in / log out button -->
+        <Grid Grid.Row="0" ColumnDefinitions="*,Auto" ColumnSpacing="12">
+            <Label Text="{Binding AuthStatus}"
+                   VerticalOptions="Center" />
+            <Button Grid.Column="1"
+                    Text="{Binding AuthButtonText}"
+                    Command="{Binding AuthCommand}" />
+        </Grid>
+
+        <Grid Grid.Row="1" ColumnDefinitions="*,Auto" ColumnSpacing="12">
+            <Label Text="{Binding ErrorMessage}"
+                   Style="{StaticResource ErrorLabel}"
+                   VerticalOptions="Center" />
+            <Button Grid.Column="1"
+                    Text="Add workout"
+                    Command="{Binding AddCommand}" />
+        </Grid>
+
+        <RefreshView Grid.Row="2"
+                     IsRefreshing="{Binding IsBusy, Mode=OneWay}"
+                     Command="{Binding LoadCommand}">
+            <CollectionView x:Name="WorkoutsList"
+                            ItemsSource="{Binding Workouts}"
+                            SelectionMode="Single"
+                            SelectionChanged="OnWorkoutSelected">
+                <CollectionView.EmptyView>
+                    <Label Text="No workouts yet. Pull down to refresh."
+                           HorizontalOptions="Center"
+                           VerticalOptions="Center" />
+                </CollectionView.EmptyView>
+
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="api:WorkoutDto">
+                        <Border Margin="0,5"
+                                Padding="14"
+                                Stroke="{StaticResource AppBorder}">
+                            <VerticalStackLayout Spacing="4">
+                                <Label Text="{Binding ActivityType}"
+                                       FontSize="18"
+                                       FontAttributes="Bold" />
+                                <Label Text="{Binding Summary}"
+                                       FontSize="14" />
+                            </VerticalStackLayout>
+                        </Border>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+        </RefreshView>
+    </Grid>
+</ContentPage>

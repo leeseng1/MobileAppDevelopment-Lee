@@ -1,6 +1,28 @@
-@FitnessTracker.Api_HostAddress = http://localhost:5272
+@baseUrl = http://localhost:5272
 
-GET {{FitnessTracker.Api_HostAddress}}/weatherforecast/
+### Public: list workouts (no token needed)
+GET {{baseUrl}}/api/workouts
 Accept: application/json
 
-###
+### Log in (fill in the demo password you set in User Secrets; do not commit it)
+# @name login
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{ "username": "admin", "password": "<your demo password>" }
+
+### Create a workout (needs the token from the login above when authentication is ON)
+POST {{baseUrl}}/api/workouts
+Authorization: Bearer {{login.response.body.token}}
+Content-Type: application/json
+
+{
+  "currentDate": "2026-12-17T07:00:00",
+  "activityType": "Running",
+  "duration": 30,
+  "sets": 0,
+  "reps": 0,
+  "weight": 0,
+  "intensityLevel": "Medium",
+  "caloriesBurned": 300
+}

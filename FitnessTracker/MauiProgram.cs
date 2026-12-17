@@ -1,4 +1,6 @@
-﻿using FitnessTracker.Services;
+using FitnessTracker.Services;
+using FitnessTracker.Services.Api;
+using FitnessTracker.Services.Auth;
 using FitnessTracker.Services.Interfaces;
 using FitnessTracker.ViewModels;
 using FitnessTracker.Views;
@@ -28,6 +30,27 @@ namespace FitnessTracker
                 $"Data Source={Path.Combine(FileSystem.AppDataDirectory, "fitness-tracker.db3")}"));
 
             builder.Services.AddSingleton<IWorkoutGoalStore, WorkoutGoalStore>();
+
+            // ---- API access: one HttpClient whose handler adds the Bearer token to every request ----
+            builder.Services.AddSingleton<ITokenStore, SecureTokenStore>();
+            builder.Services.AddSingleton(sp => new HttpClient(
+                new AuthHeaderHandler(sp.GetRequiredService<ITokenStore>()) { InnerHandler = new HttpClientHandler() })
+            {
+                BaseAddress = new Uri(ApiConfig.BaseUrl),
+                Timeout = TimeSpan.FromSeconds(15)
+            });
+            builder.Services.AddSingleton<IAuthService, AuthService>();
+            builder.Services.AddSingleton<IWorkoutApiService, WorkoutApiService>();
+            builder.Services.AddSingleton<INavigationService, ShellNavigationService>();
+
+            builder.Services.AddTransient<LoginViewModel>();
+            builder.Services.AddTransient<LoginPage>();
+            builder.Services.AddTransient<WorkoutListViewModel>();
+            builder.Services.AddTransient<WorkoutListPage>();
+            builder.Services.AddTransient<WorkoutDetailViewModel>();
+            builder.Services.AddTransient<WorkoutDetailPage>();
+            builder.Services.AddTransient<WorkoutEditViewModel>();
+            builder.Services.AddTransient<WorkoutEditPage>();
 
             builder.Services.AddTransient<WorkoutLogViewModel>();
 
