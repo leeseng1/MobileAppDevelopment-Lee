@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:viewmodels="clr-namespace:FitnessTracker.ViewModels"
+             x:Class="FitnessTracker.Views.WorkoutDetailPage"
+             x:DataType="viewmodels:WorkoutDetailViewModel"
+             Title="Workout">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="24" Spacing="10">
+
+            <Label Text="{Binding Workout.ActivityType}"
+                   FontSize="24"
+                   FontAttributes="Bold" />
+
+            <Label Text="{Binding Workout.DateText, StringFormat='Date: {0}'}" />
+            <Label Text="{Binding Workout.Duration, StringFormat='Duration: {0} minutes'}" />
+            <Label Text="{Binding Workout.IntensityLevel, StringFormat='Intensity: {0}'}" />
+            <Label Text="{Binding Workout.CaloriesBurned, StringFormat='Calories burned: {0}'}" />
+            <Label Text="{Binding Workout.Sets, StringFormat='Sets: {0}'}" />
+            <Label Text="{Binding Workout.Reps, StringFormat='Reps: {0}'}" />
+            <Label Text="{Binding Workout.Weight, StringFormat='Weight: {0}'}" />
+
+            <Label Text="{Binding ErrorMessage}"
+                   Style="{StaticResource ErrorLabel}" />
+
+            <Button Text="Edit"
+                    Command="{Binding EditCommand}" />
+            <Button Text="Delete"
+                    Command="{Binding DeleteCommand}" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

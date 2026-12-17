@@ -10,10 +10,18 @@
     <!-- TabBar creates the bottom navigation bar -->
     <TabBar>
 
-        <!-- Tab 1: Workout Log -->
+        <!-- Workouts from the API: browse for everyone, add/edit/delete after logging in -->
         <Tab Title="Workouts" Icon="dotnet_bot.png">
             <ShellContent
                 Title="Workouts"
+                ContentTemplate="{DataTemplate views:WorkoutListPage}"
+                Route="WorkoutListPage" />
+        </Tab>
+
+        <!-- Local quick log and workout goals (semester app) -->
+        <Tab Title="Quick Log" Icon="dotnet_bot.png">
+            <ShellContent
+                Title="Workout Log"
                 ContentTemplate="{DataTemplate views:WorkoutLogPage}"
                 Route="WorkoutLogPage" />
         </Tab>
