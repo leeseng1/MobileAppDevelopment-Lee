@@ -2,7 +2,7 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:viewmodels="clr-namespace:FitnessTracker.ViewModels"
-             xmlns:api="clr-namespace:FitnessTracker.Models.Api"
+             xmlns:models="clr-namespace:FitnessTracker.Models"
              x:Class="FitnessTracker.Views.WorkoutListPage"
              x:DataType="viewmodels:WorkoutListViewModel"
              Title="Workouts">
@@ -43,7 +43,8 @@
                 </CollectionView.EmptyView>
 
                 <CollectionView.ItemTemplate>
-                    <DataTemplate x:DataType="api:WorkoutDto">
+                    <!-- API workouts and phone (Quick Log) workouts in one list; photo and sync badge only when they exist -->
+                    <DataTemplate x:DataType="models:WorkoutListItem">
                         <Border Margin="0,5"
                                 Padding="14"
                                 Stroke="{StaticResource AppBorder}">
@@ -53,6 +54,23 @@
                                        FontAttributes="Bold" />
                                 <Label Text="{Binding Summary}"
                                        FontSize="14" />
+                                <Image Source="{Binding PhotoPath}"
+                                       IsVisible="{Binding HasPhoto}"
+                                       HeightRequest="140"
+                                       Aspect="AspectFill" />
+                                <!-- At most one of these is visible, depending on the sync state -->
+                                <Label Text="{Binding SyncLabel}"
+                                       FontSize="13"
+                                       TextColor="{StaticResource AppAccentBlue}"
+                                       IsVisible="{Binding IsPending}" />
+                                <Label Text="{Binding SyncLabel}"
+                                       FontSize="13"
+                                       TextColor="{StaticResource GoalProgressGreen}"
+                                       IsVisible="{Binding IsSynced}" />
+                                <Label Text="{Binding SyncLabel}"
+                                       FontSize="13"
+                                       Style="{StaticResource ErrorLabel}"
+                                       IsVisible="{Binding IsRejected}" />
                             </VerticalStackLayout>
                         </Border>
                     </DataTemplate>

@@ -17,7 +17,7 @@ public partial class WorkoutListPage : ContentPage
     // A tap selects the row; open it, then clear the selection so it can be tapped again.
     private void OnWorkoutSelected(object? sender, SelectionChangedEventArgs e)
     {
-        if (e.CurrentSelection.FirstOrDefault() is not Models.Api.WorkoutDto workout)
+        if (e.CurrentSelection.FirstOrDefault() is not Models.WorkoutListItem workout)
             return;
 
         WorkoutsList.SelectedItem = null;

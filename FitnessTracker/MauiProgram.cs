@@ -2,6 +2,7 @@ using FitnessTracker.Services;
 using FitnessTracker.Services.Api;
 using FitnessTracker.Services.Auth;
 using FitnessTracker.Services.Interfaces;
+using FitnessTracker.Services.Sync;
 using FitnessTracker.ViewModels;
 using FitnessTracker.Views;
 using Microsoft.Extensions.Logging;
@@ -52,6 +53,15 @@ namespace FitnessTracker
             builder.Services.AddTransient<WorkoutEditViewModel>();
             builder.Services.AddTransient<WorkoutEditPage>();
 
+            // ---- Final project: offline-first Quick Log, synced through the same authenticated HttpClient ----
+            builder.Services.AddSingleton<IWorkoutLocalStore, WorkoutLocalStore>();
+            builder.Services.AddSingleton<INetworkStatus, MauiNetworkStatus>();
+            builder.Services.AddSingleton<IWorkoutApiClient, WorkoutApiClient>();
+            builder.Services.AddSingleton<ISyncService, SyncService>();
+
+            // Device hardware: camera and photo library.
+            builder.Services.AddSingleton<IPhotoService, PhotoService>();
+
             builder.Services.AddTransient<WorkoutLogViewModel>();
 
             builder.Services.AddTransient<WorkoutLogPage>();
@@ -59,6 +69,9 @@ namespace FitnessTracker
             builder.Services.AddTransient<FoodLogViewModel>();
 
             builder.Services.AddTransient<FoodLogPage>();
+
+            builder.Services.AddTransient<DietLogViewModel>();
+            builder.Services.AddTransient<DietLogPage>();
 
             builder.Services.AddTransient<GoalsViewModel>();
 
@@ -79,7 +92,8 @@ namespace FitnessTracker
                     .GetRequiredService<IDbContextFactory<FitnessTrackerDbContext>>();
 
                 using var context = factory.CreateDbContext();
-                context.Database.EnsureCreated();
+                // Creates the tables and adds columns that newer versions of the app need.
+                DatabaseInitializer.Initialize(context);
             }
 
             return app;

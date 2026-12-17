@@ -12,6 +12,7 @@ namespace FitnessTracker
             Routing.RegisterRoute("login", typeof(LoginPage));
             Routing.RegisterRoute("workout-detail", typeof(WorkoutDetailPage));
             Routing.RegisterRoute("workout-edit", typeof(WorkoutEditPage));
+            Routing.RegisterRoute("diet-log", typeof(DietLogPage));
         }
     }
 }

@@ -21,7 +21,8 @@ namespace FitnessTracker.ViewModels
         private DietGoalEntry dietGoal = new();
 
         public event PropertyChangedEventHandler? PropertyChanged;
-        public ObservableCollection<WorkoutGoalEntry> WorkoutGoals { get; } = new();
+        // Each saved goal is shown as a card with the progress ring (green circle that turns into a check mark when reached).
+        public ObservableCollection<WorkoutGoalCardViewModel> WorkoutGoals { get; } = new();
         public IReadOnlyList<GoalType> GoalTypes { get; } =
             Enum.GetValues<GoalType>();
 
@@ -110,7 +111,7 @@ namespace FitnessTracker.ViewModels
 
             foreach (var goal in goals)
             {
-                WorkoutGoals.Add(goal);
+                WorkoutGoals.Add(new WorkoutGoalCardViewModel(goal, SaveGoalProgressAsync));
             }
         }
 
@@ -231,7 +232,7 @@ namespace FitnessTracker.ViewModels
                 return;
             }
 
-            WorkoutGoals.Add(goal);
+            WorkoutGoals.Add(new WorkoutGoalCardViewModel(goal, SaveGoalProgressAsync));
 
             WorkoutGoalTitleInput = string.Empty;
             WorkoutGoalUnitInput = string.Empty;
@@ -246,6 +247,48 @@ namespace FitnessTracker.ViewModels
             StatusMessage = "Workout goal saved.";
         }
 
+        // Save the progress for one workout goal card (tap the card, enter the new value, Update progress).
+        private async Task SaveGoalProgressAsync(WorkoutGoalCardViewModel card)
+        {
+            card.ErrorMessage = string.Empty;
+
+            if (!double.TryParse(card.ProgressInput, out var newValue) ||
+                !double.IsFinite(newValue) ||
+                newValue < 0)
+            {
+                card.ErrorMessage = $"Enter a valid non-negative value in {card.Goal.Unit}.";
+                return;
+            }
+
+            // Save a separate candidate first so the displayed goal stays unchanged
+            // if SQLite reports a failure.
+            var updatedGoal = new WorkoutGoalEntry
+            {
+                Id = card.Goal.Id,
+                Title = card.Goal.Title,
+                Type = card.Goal.Type,
+                Unit = card.Goal.Unit,
+                StartingValue = card.Goal.StartingValue,
+                TargetValue = card.Goal.TargetValue,
+                CurrentValue = newValue,
+                StartDate = card.Goal.StartDate,
+                EndDate = card.Goal.EndDate
+            };
+
+            try
+            {
+                await workoutGoalStore.UpdateWorkoutGoalAsync(updatedGoal);
+            }
+            catch (Exception)
+            {
+                card.ErrorMessage = "Could not save progress. Please try again.";
+                return;
+            }
+
+            // Update the displayed goal (and its ring) only after the database save succeeds.
+            card.Goal.CurrentValue = newValue;
+            card.ProgressInput = string.Empty;
+        }
 
         private void OnPropertyChanged(string propertyName)
         {

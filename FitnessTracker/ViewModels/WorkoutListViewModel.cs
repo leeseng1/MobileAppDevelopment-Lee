@@ -1,15 +1,20 @@
 using System.Collections.ObjectModel;
-using FitnessTracker.Models.Api;
+using FitnessTracker.Models;
 using FitnessTracker.Services.Api;
 using FitnessTracker.Services.Auth;
 using FitnessTracker.Services.Interfaces;
+using FitnessTracker.Services.Sync;
 
 namespace FitnessTracker.ViewModels
 {
-    /// <summary>Browse workouts (public). Adding, editing and deleting need a login.</summary>
+    /// <summary>
+    /// Every workout in one list: the API's workouts plus the ones saved on this phone (Quick Log) that have
+    /// not reached the server yet. Browsing is public; adding, editing and deleting need a login.
+    /// </summary>
     public sealed class WorkoutListViewModel : ViewModelBase
     {
         private readonly IWorkoutApiService api;
+        private readonly IWorkoutLocalStore phoneStore;
         private readonly IAuthService auth;
         private readonly INavigationService navigation;
 
@@ -18,19 +23,24 @@ namespace FitnessTracker.ViewModels
         private string authStatus = string.Empty;
         private string authButtonText = "Log in";
 
-        public WorkoutListViewModel(IWorkoutApiService api, IAuthService auth, INavigationService navigation)
+        public WorkoutListViewModel(
+            IWorkoutApiService api,
+            IWorkoutLocalStore phoneStore,
+            IAuthService auth,
+            INavigationService navigation)
         {
             this.api = api;
+            this.phoneStore = phoneStore;
             this.auth = auth;
             this.navigation = navigation;
 
             LoadCommand = new Command(async () => await LoadAsync());
             AddCommand = new Command(async () => await AddAsync());
-            OpenCommand = new Command<WorkoutDto>(async workout => await OpenAsync(workout));
+            OpenCommand = new Command<WorkoutListItem>(async workout => await OpenAsync(workout));
             AuthCommand = new Command(async () => await ToggleLoginAsync());
         }
 
-        public ObservableCollection<WorkoutDto> Workouts { get; } = new();
+        public ObservableCollection<WorkoutListItem> Workouts { get; } = new();
 
         public bool IsBusy
         {
@@ -60,7 +70,7 @@ namespace FitnessTracker.ViewModels
 
         public Command AddCommand { get; }
 
-        public Command<WorkoutDto> OpenCommand { get; }
+        public Command<WorkoutListItem> OpenCommand { get; }
 
         public Command AuthCommand { get; }
 
@@ -80,18 +90,27 @@ namespace FitnessTracker.ViewModels
                 await auth.InitializeAsync();
                 RefreshAuthState();
 
+                var phone = await LoadPhoneWorkoutsAsync();
                 var result = await api.GetAllAsync();
 
-                if (!result.IsSuccess)
+                IReadOnlyList<WorkoutListItem> rows;
+                if (result.IsSuccess)
                 {
-                    ErrorMessage = result.FullMessage;
-                    return;
+                    rows = WorkoutListMerger.Merge(result.Data!, phone);
+                }
+                else
+                {
+                    // No server: still show what is saved on the phone.
+                    ErrorMessage = phone.Count > 0
+                        ? $"{result.FullMessage} Showing workouts saved on this device."
+                        : result.FullMessage;
+                    rows = WorkoutListMerger.PhoneOnly(phone);
                 }
 
                 Workouts.Clear();
-                foreach (var workout in result.Data!.OrderByDescending(w => w.CurrentDate).ThenByDescending(w => w.Id))
+                foreach (var row in rows)
                 {
-                    Workouts.Add(workout);
+                    Workouts.Add(row);
                 }
             }
             finally
@@ -112,8 +131,39 @@ namespace FitnessTracker.ViewModels
             await navigation.GoToAsync("workout-edit");
         }
 
-        private Task OpenAsync(WorkoutDto? workout) =>
-            workout is null ? Task.CompletedTask : navigation.GoToAsync($"workout-detail?id={workout.Id}");
+        private async Task<IReadOnlyList<WorkoutEntry>> LoadPhoneWorkoutsAsync()
+        {
+            try
+            {
+                return await phoneStore.GetAllAsync();
+            }
+            catch (Exception)
+            {
+                // The phone log is extra information here; the API list still works without it.
+                return [];
+            }
+        }
+
+        private async Task OpenAsync(WorkoutListItem? workout)
+        {
+            if (workout is null)
+            {
+                return;
+            }
+
+            if (workout.ServerId is not int id)
+            {
+                // Edit and delete go through the API, so a workout that has not been synced cannot be opened yet.
+                await navigation.ShowMessageAsync(
+                    workout.ActivityType,
+                    workout.IsRejected
+                        ? $"{workout.SyncLabel}. This workout stays on this device only."
+                        : "This workout is saved on this device and will sync when you are online and logged in. You can open it once it reaches the server.");
+                return;
+            }
+
+            await navigation.GoToAsync($"workout-detail?id={id}");
+        }
 
         private async Task ToggleLoginAsync()
         {

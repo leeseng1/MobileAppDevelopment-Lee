@@ -9,6 +9,10 @@ namespace FitnessTracker.ViewModels
     {
         private readonly IDataService dataService;
 
+        private readonly INavigationService navigation;
+
+        private string statusMessage = string.Empty;
+
         public DateTime CurrentDate { get; } = DateTime.Now;
 
         private string errorMessge = string.Empty;
@@ -19,6 +23,7 @@ namespace FitnessTracker.ViewModels
 
         public event PropertyChangedEventHandler? PropertyChanged;
 
+        // Today's entries: they drive the totals and progress bars. The full list is on the Diet Log page.
         public ObservableCollection<FoodEntry> FoodEntries { get; set; } = new();
 
         public IReadOnlyList<MealType> Mealtypes { get; } = Enum.GetValues<MealType>();
@@ -47,6 +52,21 @@ namespace FitnessTracker.ViewModels
                 }
                 errorMessge = value;
                 OnPropertyChanged(nameof(ErrorMessage));
+            }
+        }
+
+        /// <summary>Confirms a save, since the list is on its own page now.</summary>
+        public string StatusMessage
+        {
+            get => statusMessage;
+            private set
+            {
+                if (statusMessage == value)
+                {
+                    return;
+                }
+                statusMessage = value;
+                OnPropertyChanged(nameof(StatusMessage));
             }
         }
 
@@ -94,21 +114,16 @@ namespace FitnessTracker.ViewModels
 
         public Command SaveFoodEntryCommand { get; }
 
-        public Command<FoodEntry> ToggleFoodDetailsCommand { get; }
+        public Command ViewLogCommand { get; }
 
-        public FoodLogViewModel(IDataService dataService)
+        public FoodLogViewModel(IDataService dataService, INavigationService navigation)
         {
             this.dataService = dataService;
+            this.navigation = navigation;
             LoadFoodEntriesCommand = new Command(async () => await LoadFoodEntriesAsync());
             SaveFoodEntryCommand = new Command(async () => await SaveFoodEntryAsync());
 
-            ToggleFoodDetailsCommand = new Command<FoodEntry>(entry =>
-            {
-                if (entry != null)
-                {
-                    entry.IsDetailsExpanded = !entry.IsDetailsExpanded;
-                }
-            });
+            ViewLogCommand = new Command(async () => await this.navigation.GoToAsync("diet-log"));
 
             UpdateDailyTotals();
         }
@@ -138,6 +153,7 @@ namespace FitnessTracker.ViewModels
         private async Task SaveFoodEntryAsync()
         {
             ErrorMessage = string.Empty;
+            StatusMessage = string.Empty;
 
             if (string.IsNullOrWhiteSpace(NameInput))
             {
@@ -174,6 +190,8 @@ namespace FitnessTracker.ViewModels
             FoodEntries.Insert(0, foodEntry);
             UpdateDailyTotals();
             NotifyGoalProperties();
+
+            StatusMessage = $"Added {foodEntry.Name}.";
 
             NameInput = string.Empty;
             CaloriesInput = string.Empty;

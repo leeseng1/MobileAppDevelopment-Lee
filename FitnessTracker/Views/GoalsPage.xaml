@@ -3,6 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:models="clr-namespace:FitnessTracker.Models"
              xmlns:viewmodels="clr-namespace:FitnessTracker.ViewModels"
+             xmlns:controls="clr-namespace:FitnessTracker.Views.Controls"
              x:Class="FitnessTracker.Views.GoalsPage"
              x:DataType="viewmodels:GoalsViewModel"
              Title="Goals">
@@ -95,18 +96,57 @@
             <VerticalStackLayout BindableLayout.ItemsSource="{Binding WorkoutGoals}"
                                  Spacing="8">
                 <BindableLayout.ItemTemplate>
-                    <DataTemplate x:DataType="models:WorkoutGoalEntry">
+                    <!-- Tap a card to enter new progress; the ring fills and turns into a check mark when the goal is reached -->
+                    <DataTemplate x:DataType="viewmodels:WorkoutGoalCardViewModel">
                         <Border Padding="12"
                                 Stroke="{StaticResource AppBorder}">
-                            <VerticalStackLayout Spacing="4">
-                                <Label Text="{Binding Title}"
-                                       FontAttributes="Bold"
-                                       FontSize="18" />
-                                <Label Text="{Binding Type, StringFormat='Type: {0}'}" />
-                                <Label Text="{Binding CurrentValue, StringFormat='Current: {0}'}" />
-                                <Label Text="{Binding TargetValue, StringFormat='Target: {0}'}" />
-                                <Label Text="{Binding StartDate, StringFormat='Start: {0:d}'}" />
-                                <Label Text="{Binding EndDate, StringFormat='End: {0:d}'}" />
+                            <VerticalStackLayout Spacing="8">
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                                    <Grid.GestureRecognizers>
+                                        <TapGestureRecognizer Command="{Binding ToggleExpandedCommand}" />
+                                    </Grid.GestureRecognizers>
+
+                                    <VerticalStackLayout Grid.Column="0" Spacing="4" VerticalOptions="Center">
+                                        <Label Text="{Binding Goal.Title}"
+                                               FontAttributes="Bold"
+                                               FontSize="18" />
+                                        <Label Text="{Binding Goal.Type, StringFormat='Type: {0}'}" />
+
+                                        <HorizontalStackLayout Spacing="4">
+                                            <Label Text="Current:" />
+                                            <Label Text="{Binding Goal.CurrentValue}" />
+                                            <Label Text="{Binding Goal.Unit}" />
+                                        </HorizontalStackLayout>
+
+                                        <HorizontalStackLayout Spacing="4">
+                                            <Label Text="Target:" />
+                                            <Label Text="{Binding Goal.TargetValue}" />
+                                            <Label Text="{Binding Goal.Unit}" />
+                                        </HorizontalStackLayout>
+
+                                        <Label Text="{Binding Goal.StartDate, StringFormat='Start: {0:d}'}" />
+                                        <Label Text="{Binding Goal.EndDate, StringFormat='End: {0:d}'}" />
+                                    </VerticalStackLayout>
+
+                                    <controls:GoalProgressRing Grid.Column="1"
+                                                               Progress="{Binding Goal.Progress}"
+                                                               GoalTitle="{Binding Goal.Title}"
+                                                               IsComplete="{Binding Goal.IsAchieved}"
+                                                               VerticalOptions="Center" />
+                                </Grid>
+
+                                <VerticalStackLayout IsVisible="{Binding IsExpanded}"
+                                                     Spacing="6">
+                                    <Entry Placeholder="{Binding Goal.Unit, StringFormat='New current value ({0})'}"
+                                           Keyboard="Numeric"
+                                           Text="{Binding ProgressInput}" />
+
+                                    <Label Text="{Binding ErrorMessage}"
+                                           Style="{StaticResource ErrorLabel}" />
+
+                                    <Button Text="Update progress"
+                                            Command="{Binding UpdateProgressCommand}" />
+                                </VerticalStackLayout>
                             </VerticalStackLayout>
                         </Border>
                     </DataTemplate>
