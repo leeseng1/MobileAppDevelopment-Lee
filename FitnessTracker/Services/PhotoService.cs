@@ -21,7 +21,11 @@ namespace FitnessTracker.Services
         }
 
         public Task<PhotoResult> PickPhotoAsync() =>
-            RunAsync(() => MediaPicker.Default.PickPhotoAsync());
+            RunAsync(async () =>
+            {
+                var photos = await MediaPicker.Default.PickPhotosAsync(new MediaPickerOptions { SelectionLimit = 1 });
+                return photos?.FirstOrDefault();
+            });
 
         private static async Task<PhotoResult> RunAsync(Func<Task<FileResult?>> getPhoto)
         {
