@@ -205,4 +205,3 @@ The sync uses the app's one `HttpClient`, so `AuthHeaderHandler` adds the login 
 
 ## AI Use Note
 AI assistance (Claude, by Anthropic) was used to help design and write the photo feature, the offline-first sync service, the tests, and these documents, and to help debug the Android binding crash.
-[STUDENT: add one or two sentences in your own words: what you reviewed, ran, and changed or fixed yourself.]
